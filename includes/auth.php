@@ -1,10 +1,5 @@
 <?php
 
-/**
- * Authentication & Role-Based Access Control (RBAC) Module
- * After-Sales Service Information System (ASSIS)
- */
-
 require_once __DIR__ . '/../config/database.php';
 
 /**

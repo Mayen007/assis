@@ -1,8 +1,3 @@
-/**
- * After-Sales Service Information System (ASSIS)
- * Core Client-Side Behaviors
- */
-
 document.addEventListener('DOMContentLoaded', function () {
     // Auto-dismiss alert notifications after 6 seconds
     const alerts = document.querySelectorAll('.alert-dismissible');

@@ -1,8 +1,3 @@
-/* =====================================================================
-   After-Sales Service Information System (ASSIS) - Core Stylesheet
-   Extends Bootstrap 5 with polished dashboard & tabular styles
-   ===================================================================== */
-
 :root {
     --assis-primary: #1e40af;
     --assis-primary-hover: #1d4ed8;
@@ -216,14 +211,16 @@ body {
     margin-bottom: 0.35rem;
 }
 
-.form-control, .form-select {
+.form-control,
+.form-select {
     border-radius: 0.5rem;
     border-color: #cbd5e1;
     font-size: 0.925rem;
     padding: 0.55rem 0.85rem;
 }
 
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
@@ -263,17 +260,24 @@ body {
 
 /* Print Optimization for Invoices and Reports */
 @media print {
-    .no-print, .navbar, .footer-assis, .btn {
+
+    .no-print,
+    .navbar,
+    .footer-assis,
+    .btn {
         display: none !important;
     }
+
     body {
         background-color: #ffffff !important;
         color: #000000 !important;
     }
+
     .card-assis {
         border: none !important;
         box-shadow: none !important;
     }
+
     .print-sheet {
         padding: 0 !important;
         margin: 0 !important;

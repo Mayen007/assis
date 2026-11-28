@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/validation.php';
 
 require_role(['Admin', 'FrontDesk']);
 
@@ -60,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Customer, Product Name, Model, and Serial Number are required.';
         } elseif (!array_filter($customers, static fn($customer) => (int)$customer['CustomerID'] === $customerId)) {
             $error = 'Select a valid customer.';
-        } elseif ($purchaseDate !== '' && !is_valid_date($purchaseDate)) {
-            $error = 'Enter a valid purchase date.';
+        } elseif ($purchaseDate !== '' && (!is_valid_date($purchaseDate) || $purchaseDate > date('Y-m-d'))) {
+            $error = 'Enter a valid purchase date that is not in the future.';
         } elseif (
             $includeWarranty &&
             (!is_valid_date($warrantyStart) || !is_valid_date($warrantyEnd) || $warrantyEnd < $warrantyStart)
@@ -148,12 +149,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-}
-
-function is_valid_date(string $value): bool
-{
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-    return $date !== false && $date->format('Y-m-d') === $value;
 }
 
 $pageTitle = 'Edit Product';

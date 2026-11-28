@@ -1,10 +1,5 @@
 <?php
 
-/**
- * User Login Interface
- * Reference: sameera.md (Chapter Five, Figure 5.2)
- */
-
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 

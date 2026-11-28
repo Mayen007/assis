@@ -1,11 +1,4 @@
 <?php
-/**
- * Initial Administrator Account Setup Interface
- * Reference: sameera.md (Chapter Five, User & Access Control)
- * 
- * This interface is strictly accessible only when 0 users exist in the system,
- * allowing the first system administrator to securely configure their credentials.
- */
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -116,6 +109,7 @@ $pageTitle = 'Initial Administrator Setup';
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -132,6 +126,7 @@ $pageTitle = 'Initial Administrator Setup';
             justify-content: center;
             padding: 1.5rem;
         }
+
         .setup-card {
             width: 100%;
             max-width: 480px;
@@ -142,77 +137,79 @@ $pageTitle = 'Initial Administrator Setup';
         }
     </style>
 </head>
+
 <body>
 
-<div class="setup-card p-4 p-md-5">
-    <div class="text-center mb-4">
-        <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-3" style="width: 56px; height: 56px;">
-            <i class="bi bi-shield-lock fs-3"></i>
+    <div class="setup-card p-4 p-md-5">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-3" style="width: 56px; height: 56px;">
+                <i class="bi bi-shield-lock fs-3"></i>
+            </div>
+            <h4 class="fw-bold mb-1">System Setup</h4>
+            <p class="text-muted small mb-0">Create the primary Administrator account</p>
         </div>
-        <h4 class="fw-bold mb-1">System Setup</h4>
-        <p class="text-muted small mb-0">Create the primary Administrator account</p>
+
+        <div class="alert alert-info py-2 small mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-1"></i> No users detected. Enter the administrator setup key to initialize the system.
+        </div>
+
+        <?php if ($error): ?>
+            <div class="alert alert-danger py-2 small" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> <?= e($error) ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <?= csrf_field() ?>
+
+            <div class="mb-3">
+                <label class="form-label" for="setup_key">Administrator Setup Key</label>
+                <input type="password" class="form-control" id="setup_key" name="setup_key" required autocomplete="off">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="full_name">Full Name</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-card-heading"></i></span>
+                    <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. System Administrator" required autofocus value="<?= e($_POST['full_name'] ?? '') ?>">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Choose a username" required value="<?= e($_POST['username'] ?? '') ?>">
+                </div>
+                <div class="form-text">Letters, numbers, underscores, and dots only.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password" minlength="8" maxlength="72" placeholder="At least 8 characters" required>
+                </div>
+                <div class="form-text">Use 8 or more characters; passwords are limited to 72 bytes.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="confirm_password">Confirm Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-check2-circle"></i></span>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" maxlength="72" placeholder="Repeat password" required>
+                </div>
+            </div>
+
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary btn-lg fs-6">
+                    <i class="bi bi-person-check me-1"></i> Create Administrator &amp; Sign In
+                </button>
+            </div>
+        </form>
     </div>
 
-    <div class="alert alert-info py-2 small mb-4" role="alert">
-        <i class="bi bi-info-circle-fill me-1"></i> No users detected. Enter the administrator setup key to initialize the system.
-    </div>
-
-    <?php if ($error): ?>
-        <div class="alert alert-danger py-2 small" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-1"></i> <?= e($error) ?>
-        </div>
-    <?php endif; ?>
-
-    <form method="POST" action="">
-        <?= csrf_field() ?>
-
-        <div class="mb-3">
-            <label class="form-label" for="setup_key">Administrator Setup Key</label>
-            <input type="password" class="form-control" id="setup_key" name="setup_key" required autocomplete="off">
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="full_name">Full Name</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-card-heading"></i></span>
-                <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. System Administrator" required autofocus value="<?= e($_POST['full_name'] ?? '') ?>">
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="username">Username</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-                <input type="text" class="form-control" id="username" name="username" placeholder="Choose a username" required value="<?= e($_POST['username'] ?? '') ?>">
-            </div>
-            <div class="form-text">Letters, numbers, underscores, and dots only.</div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="password">Password</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
-                <input type="password" class="form-control" id="password" name="password" minlength="8" maxlength="72" placeholder="At least 8 characters" required>
-            </div>
-            <div class="form-text">Use 8 or more characters; passwords are limited to 72 bytes.</div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="confirm_password">Confirm Password</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-check2-circle"></i></span>
-                <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" maxlength="72" placeholder="Repeat password" required>
-            </div>
-        </div>
-
-        <div class="d-grid mt-4">
-            <button type="submit" class="btn btn-primary btn-lg fs-6">
-                <i class="bi bi-person-check me-1"></i> Create Administrator &amp; Sign In
-            </button>
-        </div>
-    </form>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

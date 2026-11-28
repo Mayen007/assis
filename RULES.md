@@ -12,9 +12,9 @@ Create these records through the application:
 
 - **Users:** `admin` (Admin), `desk1` (FrontDesk), `tech1` (Technician, Refrigeration), and `tech2` (Technician, Audio Visual). Use passwords of at least 12 characters.
 - **Customers:** Grace Wanjiku, `0700111222`; and `<script>alert(1)</script>`, `0700333444`.
-- **Products:** Samsung Fridge, model `RT38`, serial `SN-FR-1`, warranty `2026-01-01` to `2028-01-01`; LG TV, model `OLED55`, serial `SN-TV-1`, warranty `2025-01-01` to `2025-06-01`.
+- **Products:** Samsung Fridge, model `RT38`, serial `SN-FR-1`, warranty `2026-01-01` to `2028-01-01`; a second Samsung Fridge, model `RT38`, serial `SN-FR-2`, with no active warranty; LG TV, model `OLED55`, serial `SN-TV-1`, warranty `2025-01-01` to `2025-06-01`.
 - **Spare parts:** Compressor (stock 10, reorder level 5, price 3,500); Thermostat (stock 2, reorder level 5, price 800, then receive 3); TV Panel (stock 1, reorder level 1, price 12,000).
-- **Repair:** labour 1,000; use two compressors and one thermostat.
+- **Repair:** labour 1,000; use two compressors and one thermostat. Use the no-active-warranty fridge (`SN-FR-2`) for the KES 8,800 invoice test. Use `SN-FR-1` separately to verify that an active warranty creates a zero-charge invoice and closes the request.
 
 ## Test cases
 

@@ -1,8 +1,3 @@
--- =====================================================================
--- After-Sales Service Information System (ASSIS)
--- Database Schema Definition (MySQL)
--- Reference: sameera.md (Chapter Five, Section 5.2.3)
--- =====================================================================
 CREATE DATABASE IF NOT EXISTS `assis_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE `assis_db`;

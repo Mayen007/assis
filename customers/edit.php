@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/validation.php';
 
 require_role(['Admin', 'FrontDesk']);
 
@@ -39,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($fullName === '' || $phoneNumber === '') {
             $error = 'Full Name and Phone Number are required.';
+        } elseif (!is_valid_kenyan_phone_number($phoneNumber)) {
+            $error = 'Enter a valid Kenyan phone number, such as 0712345678 or +254712345678.';
         } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Enter a valid email address.';
         } else {

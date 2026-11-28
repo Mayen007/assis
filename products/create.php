@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/validation.php';
 
 require_role(['Admin', 'FrontDesk']);
 
@@ -25,20 +26,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
         $error = 'Invalid security token.';
     } else {
-        $customerId = (int)($_POST['customer_id'] ?? 0);
-        $productName = trim($_POST['product_name'] ?? '');
-        $model = trim($_POST['model'] ?? '');
-        $serialNumber = trim($_POST['serial_number'] ?? '');
-        $purchaseDate = trim($_POST['purchase_date'] ?? '') ?: null;
+        $customerIdInput = $_POST['customer_id'] ?? 0;
+        $customerId = is_scalar($customerIdInput) ? (int)$customerIdInput : 0;
+        $productName = is_string($_POST['product_name'] ?? null) ? trim($_POST['product_name']) : '';
+        $model = is_string($_POST['model'] ?? null) ? trim($_POST['model']) : '';
+        $serialNumber = is_string($_POST['serial_number'] ?? null) ? trim($_POST['serial_number']) : '';
+        $purchaseDate = is_string($_POST['purchase_date'] ?? null) ? trim($_POST['purchase_date']) : '';
+        $purchaseDate = $purchaseDate !== '' ? $purchaseDate : null;
 
         // Warranty fields
         $hasWarranty = !empty($_POST['include_warranty']);
-        $warrantyStart = trim($_POST['warranty_start'] ?? '');
-        $warrantyEnd = trim($_POST['warranty_end'] ?? '');
-        $warrantyTerms = trim($_POST['warranty_terms'] ?? '');
+        $warrantyStart = is_string($_POST['warranty_start'] ?? null) ? trim($_POST['warranty_start']) : '';
+        $warrantyEnd = is_string($_POST['warranty_end'] ?? null) ? trim($_POST['warranty_end']) : '';
+        $warrantyTerms = is_string($_POST['warranty_terms'] ?? null) ? trim($_POST['warranty_terms']) : '';
 
         if ($customerId <= 0 || $productName === '' || $model === '' || $serialNumber === '') {
             $error = 'Customer, Product Name, Model, and Serial Number are required.';
+        } elseif ($purchaseDate !== null && (!is_valid_date($purchaseDate) || $purchaseDate > date('Y-m-d'))) {
+            $error = 'Enter a valid purchase date that is not in the future.';
+        } elseif (
+            $hasWarranty &&
+            (!is_valid_date($warrantyStart) || !is_valid_date($warrantyEnd) || $warrantyEnd < $warrantyStart)
+        ) {
+            $error = 'Enter valid warranty dates, with the expiry date on or after the start date.';
         } else {
             try {
                 // Check serial number uniqueness
