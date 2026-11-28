@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     set_flash('success', 'Product details updated successfully.');
                     header('Location: ' . base_url('customers/view.php?id=' . $customerId));
                     exit;
-                } catch (PDOException $e) {
+                } catch (mysqli_sql_exception $e) {
                     if ($db->inTransaction()) {
                         $db->rollBack();
                     }

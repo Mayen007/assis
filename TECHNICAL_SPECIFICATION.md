@@ -41,7 +41,7 @@ graph TD
     end
 
     Presentation_Layer <-->|HTTP / HTTPS (GET, POST)| Application_Layer
-    Application_Layer <-->|PHP PDO (Prepared Statements)| Data_Layer
+    Application_Layer <-->|PHP mysqli (Prepared Statements)| Data_Layer
 ```
 
 ### 1.2 Technology Stack
@@ -343,7 +343,7 @@ Directly satisfying Section 4.1.2 of the proposal:
    - Session IDs use strict mode and cookie-only transport. Session cookies use `HttpOnly` and `SameSite=Lax`, and are marked `Secure` over HTTPS or when `APP_ENV=production`.
    - Production deployment requires HTTPS; reverse-proxy deployments must configure `APP_ENV=production`.
 2. **SQL Injection Defense:**
-   - Universal implementation of PHP Data Objects (PDO) with strict parameterized prepared statements. Zero dynamic raw query concatenation.
+   - Universal implementation of mysqli with strict parameterized prepared statements. Zero dynamic raw query concatenation.
 3. **Cross-Site Scripting (XSS) Prevention:**
    - HTML sanitization via `htmlspecialchars($input, ENT_QUOTES, 'UTF-8')` on all rendered output.
 4. **Data Integrity & Consistency:**

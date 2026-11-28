@@ -12,7 +12,7 @@
 ```
 after-sales-system/
 ├── config/
-│   └── database.php           # PDO connection, base URL helper, session & CSRF security
+│   └── database.php           # mysqli connection, base URL helper, session & CSRF security
 ├── database/
 │   └── schema.sql             # Complete 3NF DDL schema for all 10 core tables + USERS
 ├── DATABASE_DOCUMENTATION.md  # As-built ERD, data dictionary, table and relationship reference
@@ -89,14 +89,15 @@ C:\xampp\htdocs\after-sales-system
 
 ### Step 3: First-Run Administrator Registration
 
-1. Configure a random `INITIAL_ADMIN_SETUP_KEY` of at least 32 characters for PHP/Apache. For XAMPP, add `SetEnv INITIAL_ADMIN_SETUP_KEY "your-long-random-key"` to the Apache configuration and restart Apache. Do not commit the key.
-2. Navigate to the application in any web browser:
+1. Navigate to the application in a web browser:
    ```
    http://localhost/after-sales-system/
    ```
-3. The system detects a fresh installation (0 users) and presents the **Administrator Setup** screen (`/auth/register.php`).
-4. Enter the configured setup key, **Full Name**, **Username**, and **Password** to register the primary Administrator account. Setup is disabled if the key is not configured and closes after an account is created.
-5. Sign in to access the system. You can then register Front Desk and Technician staff via **Settings > Staff User Management** (`/users/index.php`).
+2. On a fresh installation, the sign-in page shows a link to the **Administrator Setup** screen (`/auth/register.php`); the setup screen links back to sign-in.
+3. Enter the **Full Name**, **Username**, and **Password** to register the primary Administrator account. No setup key is required. The first successful registration creates the Admin account; the setup screen closes once any user account exists.
+4. Sign in to access the system. You can then register Front Desk and Technician staff via **Settings > Staff User Management** (`/users/index.php`).
+
+**Initial setup security:** On a fresh database, the first person who can reach the setup page can create the Admin account. Keep the application on a trusted network until setup is complete and use a strong password.
 
 ### Production security
 

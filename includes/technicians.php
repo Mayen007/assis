@@ -23,7 +23,7 @@ define('MAX_TECHNICIAN_ACTIVE_JOBS', 3);
  * latest committed rows rather than a REPEATABLE READ snapshot that may have
  * been taken before the technician row lock was acquired.
  */
-function begin_assignment_transaction(PDO $db): void {
+function begin_assignment_transaction(DatabaseConnection $db): void {
     if ($db->inTransaction()) {
         throw new RuntimeException('A technician assignment transaction is already active.');
     }
@@ -40,7 +40,7 @@ function begin_assignment_transaction(PDO $db): void {
  * Rows are locked in ascending ID order so a reassignment (which locks both the
  * previous and the new technician) cannot deadlock against another one.
  */
-function lock_technician_workload(PDO $db, array $technicianIds): void {
+function lock_technician_workload(DatabaseConnection $db, array $technicianIds): void {
     if (!$db->inTransaction()) {
         throw new LogicException('Technician workload locks require an active transaction.');
     }
@@ -159,7 +159,7 @@ function is_technician_specialization_compatible(string $specialization, string 
  * The workload count is only authoritative inside a transaction. The target
  * technician row is locked before checking availability or active workload.
  */
-function validate_technician_assignment(PDO $db, int $technicianId, int $productId, string $issueDescription = '', ?int $currentRequestId = null): ?string {
+function validate_technician_assignment(DatabaseConnection $db, int $technicianId, int $productId, string $issueDescription = '', ?int $currentRequestId = null): ?string {
     if (!$db->inTransaction()) {
         throw new LogicException('Technician assignment validation requires an active transaction.');
     }
@@ -223,7 +223,7 @@ function validate_technician_assignment(PDO $db, int $technicianId, int $product
  *
  * Returns null on success, or an error message if the assignment was rejected.
  */
-function assign_technician_to_request(PDO $db, int $requestId, int $technicianId): ?string {
+function assign_technician_to_request(DatabaseConnection $db, int $requestId, int $technicianId): ?string {
     begin_assignment_transaction($db);
 
     try {
@@ -286,7 +286,7 @@ function assign_technician_to_request(PDO $db, int $requestId, int $technicianId
  * Synchronizes the technician's Availability column ('Available' vs 'Busy')
  * based on their active workload count. Does not alter 'On Leave' status.
  */
-function sync_technician_availability(PDO $db, int $technicianId): void {
+function sync_technician_availability(DatabaseConnection $db, int $technicianId): void {
     if ($technicianId <= 0) {
         return;
     }

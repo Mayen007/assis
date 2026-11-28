@@ -10,10 +10,6 @@ if (is_logged_in()) {
 
 $db = get_db();
 $userCount = (int)$db->query('SELECT COUNT(*) FROM USERS')->fetchColumn();
-if ($userCount === 0) {
-    header('Location: ' . base_url('auth/register.php'));
-    exit;
-}
 
 $error = null;
 
@@ -98,6 +94,12 @@ $pageTitle = 'Sign In';
             <p class="text-muted small mb-0">After-Sales Service Information System (ASSIS)</p>
         </div>
 
+        <?php if ($userCount === 0): ?>
+            <div class="alert alert-info py-2 small" role="alert">
+                No accounts exist yet. Create the initial Administrator account to set up the system.
+            </div>
+        <?php endif; ?>
+
         <?php if ($error): ?>
             <div class="alert alert-danger py-2 small" role="alert">
                 <i class="bi bi-exclamation-triangle-fill me-1"></i> <?= e($error) ?>
@@ -131,7 +133,14 @@ $pageTitle = 'Sign In';
         </form>
 
         <div class="mt-4 pt-3 border-top text-center">
-            <p class="text-muted small mb-0">Don't have an account? <span class="text-dark fw-medium">Contact Administrator</span></p>
+            <?php if ($userCount === 0): ?>
+                <p class="text-muted small mb-0">
+                    First time setup?
+                    <a href="<?= base_url('auth/register.php') ?>" class="fw-medium">Create the initial Administrator account</a>
+                </p>
+            <?php else: ?>
+                <p class="text-muted small mb-0">Don't have an account? <span class="text-dark fw-medium">Contact Administrator</span></p>
+            <?php endif; ?>
         </div>
     </div>
 

@@ -72,7 +72,7 @@ graph TD
     end
 
     Presentation_Layer <-->|HTTP / JSON Requests| Application_Layer
-    Application_Layer <-->|SQL Queries / PDO| Data_Layer
+    Application_Layer <-->|SQL Queries / mysqli| Data_Layer
 ```
 
 - **Operating & Local Server Environment:** XAMPP (Apache HTTP Server, PHP runtime, MySQL)
@@ -258,7 +258,7 @@ gantt
 1. **System Testing & Quality Assurance (Weeks 17 – 18):**
    - **Unit Testing:** Validate isolated PHP functions (invoice total calculator, stock validation guards, rating range validator).
    - **Integration Testing:** Verify end-to-end data integrity across table cascades (Request -> Service Record -> Parts Used -> Stock Deduction -> Invoice).
-   - **Security Testing:** Sanitize all SQL queries against injection (PDO prepared statements), protect against XSS (HTML escaping), and verify RBAC session route isolation.
+   - **Security Testing:** Sanitize all SQL queries against injection (mysqli prepared statements), protect against XSS (HTML escaping), and verify RBAC session route isolation.
    - **User Acceptance Testing (UAT):** Formal verification with front-desk staff, technicians, and manager against Non-Functional Requirements (Usability, Performance, Reliability, Security, Scalability, Maintainability).
 2. **Data Conversion (Week 18):**
    - Cleanse and normalize historical records from physical logbooks and inventory stock cards.

@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     set_flash('success', 'Customer details updated successfully.');
                     header('Location: ' . base_url('customers/view.php?id=' . $customerId));
                     exit;
-                } catch (PDOException $e) {
+                } catch (mysqli_sql_exception $e) {
                     error_log('Customer update failed: ' . $e->getMessage());
                     $error = 'Unable to update customer details because of a database error.';
                 }

@@ -18,19 +18,11 @@ if ($userCount > 0) {
     exit;
 }
 
-$setupKey = getenv('INITIAL_ADMIN_SETUP_KEY');
-if ($setupKey === false || strlen($setupKey) < 32) {
-    http_response_code(503);
-    exit('Initial administrator setup requires an INITIAL_ADMIN_SETUP_KEY of at least 32 characters.');
-}
-
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
         $error = 'Invalid security token. Please refresh and try again.';
-    } elseif (!hash_equals($setupKey, (string)($_POST['setup_key'] ?? ''))) {
-        $error = 'Invalid setup key.';
     } else {
         $fullName = trim($_POST['full_name'] ?? '');
         $username = trim($_POST['username'] ?? '');
@@ -150,7 +142,7 @@ $pageTitle = 'Initial Administrator Setup';
         </div>
 
         <div class="alert alert-info py-2 small mb-4" role="alert">
-            <i class="bi bi-info-circle-fill me-1"></i> No users detected. Enter the administrator setup key to initialize the system.
+            <i class="bi bi-info-circle-fill me-1"></i> No users detected. Register the first Administrator account to initialize the system.
         </div>
 
         <?php if ($error): ?>
@@ -161,11 +153,6 @@ $pageTitle = 'Initial Administrator Setup';
 
         <form method="POST" action="">
             <?= csrf_field() ?>
-
-            <div class="mb-3">
-                <label class="form-label" for="setup_key">Administrator Setup Key</label>
-                <input type="password" class="form-control" id="setup_key" name="setup_key" required autocomplete="off">
-            </div>
 
             <div class="mb-3">
                 <label class="form-label" for="full_name">Full Name</label>
@@ -207,6 +194,13 @@ $pageTitle = 'Initial Administrator Setup';
                 </button>
             </div>
         </form>
+
+        <div class="mt-4 pt-3 border-top text-center">
+            <p class="text-muted small mb-0">
+                Already have an account?
+                <a href="<?= base_url('auth/login.php') ?>" class="fw-medium">Sign in</a>
+            </p>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
