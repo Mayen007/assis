@@ -227,8 +227,6 @@ function assign_technician_to_request(DatabaseConnection $db, int $requestId, in
     begin_assignment_transaction($db);
 
     try {
-        // Lock the ticket first, then the technicians. Completion (workbench)
-        // locks the request before updating TECHNICIAN, so the order is shared.
         $stmt = $db->prepare('SELECT RequestID, TechnicianID, ProductID, IssueDescription, Status FROM SERVICE_REQUEST WHERE RequestID = :rid FOR UPDATE');
         $stmt->execute([':rid' => $requestId]);
         $request = $stmt->fetch();

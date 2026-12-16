@@ -7,11 +7,11 @@
 
 ## 1. Tools used for coding and testing
 
-The database layer was migrated from PDO to `mysqli` in Visual Studio Code. The application was served locally by XAMPP Apache and connected to the XAMPP MariaDB service. The test environment reported Apache 2.4.58 (Win64), PHP 8.2.12, and MariaDB 10.4.32. The database server identifies itself as MariaDB, so it is described as such rather than as Oracle MySQL.
+The system was developed in Visual Studio Code using PHP and the `mysqli` extension for database connectivity. XAMPP Apache served the application and the XAMPP MariaDB service stored its data. The test environment reported Apache 2.4.58 (Win64), PHP 8.2.12, and MariaDB 10.4.32. The database server identifies itself as MariaDB, so it is described as such rather than as Oracle MySQL.
 
 Functional testing used Chrome 150.0.7871.250 through Playwright/browser automation. The MySQL command-line client and read-only SQL queries were used to independently check records, stock balances, statuses, and invoice totals after application actions. PHP CLI was also used for environment checks; its startup emitted `Module "openssl" is already loaded`, while the tested web pages did not display PHP errors. Git was used to inspect the modified project files.
 
-The original end-to-end run used a temporary copy at `C:\xampp\htdocs\assis-e2e-20261128-1819` and a dedicated database named `assis_e2e_20261128_1819`. The existing `assis_db` was not modified. After removing the administrator setup key, the first-run flow was re-tested against a separate fresh database, `assis_keyless_setup_20261128_1910`, using PHP's built-in server and the XAMPP MariaDB service, with `INITIAL_ADMIN_SETUP_KEY` unset. That supplemental check was not served by Apache. All test accounts and data were synthetic.
+The end-to-end tests used a temporary application copy at `C:\xampp\htdocs\assis-e2e-20261128-1819` and a dedicated database named `assis_e2e_20261128_1819`; the existing `assis_db` was not modified. A separate fresh database was used to verify initial administrator registration. That supplementary check used PHP's built-in server and the XAMPP MariaDB service rather than Apache. All test accounts and data were synthetic.
 
 ## 2. System test plan and approach
 
@@ -25,7 +25,7 @@ Test data included Admin (`admin`), Front Desk (`desk1`), and two Technicians (`
 
 | ID | Scenario and observed result | Outcome |
 |---|---|---|
-| T01 | Fresh database initialization and administrator setup succeeded. After the change, with `INITIAL_ADMIN_SETUP_KEY` unset, the setup page showed no key field; first Admin registration succeeded and signed in. On an empty system, the login-to-register and register-to-login links both navigated correctly. An unauthenticated repeat attempt redirected to sign-in. A five-character password was refused. | Pass |
+| T01 | Fresh database initialization and administrator setup succeeded. The initial Admin was registered and signed in. On an empty system, login-to-register and register-to-login links both navigated correctly. An unauthenticated repeat attempt redirected to sign-in. A five-character password was refused. | Pass |
 | T02 | Missing CSRF token created no record. SQL-like search text returned no results without an SQL error. The ID input was integer-cast rather than treated as SQL. A script-tag customer name was rendered as escaped text, not executable markup. | Pass* |
 | T03 | Front Desk access to users, reports, inventory, and technician management redirected to the dashboard. Technician access to customers, billing, inventory, and reports also redirected. | Pass |
 | T04 | Tech Two could not view or open the workbench for Tech One’s request; both attempts redirected with an access-denied message. | Pass |
@@ -45,7 +45,7 @@ Test data included Admin (`admin`), Front Desk (`desk1`), and two Technicians (`
 
 **\*T02 test-data note:** An early test-harness action accidentally submitted a valid customer form while attempting to target a different CSRF form, creating one extra synthetic `CSRF Probe` customer in the isolated database. The corrected missing-token test was then performed and passed. This record is confined to the test database; no production/customer database was changed.
 
-**T01 regression-test note:** The keyless registration was posted through the application with a browser-session cookie and CSRF token. SQL confirmed exactly one Admin row in its separate test database. A second unauthenticated request to the setup page redirected to sign-in. The reciprocal links were also followed in a fresh-system browser session.
+**T01 verification note:** Registration was submitted through the application with a browser-session cookie and CSRF token. SQL confirmed exactly one Admin row in its separate test database. A second unauthenticated request to the setup page redirected to sign-in. The reciprocal links were also followed in a fresh-system browser session.
 
 ## 4. Verified system behavior and findings
 
@@ -59,15 +59,13 @@ The concurrent test produced the required one-winner outcome with three separate
 
 ## 5. Proposed change-over technique
 
-A **phased change-over supported by a short parallel-validation period** is recommended for the mysqli release. First, take and verify a restorable backup of the application files and production database. Deploy the mysqli build to a staging copy and repeat the critical smoke tests using the production PHP/MySQL-compatible versions. Confirm `mysqli` is enabled, connection settings are correct, and the existing schema and records are visible.
+A **parallel change-over** is recommended when introducing ASSIS into the after-sales workflow. Before deployment, back up existing operational records and prepare opening customer, product, inventory, and staff information. Train the administrator, front-desk staff, and technicians using representative tasks. During a short pilot period, continue the existing paper or legacy process while entering the same active work into ASSIS. Reconcile request status, stock movements, and invoices regularly, and resolve discrepancies before relying on ASSIS as the sole system of record.
 
-Next, pilot the release with the administrator and a small front-desk/technician group. During the pilot, retain the previous application version for read-only reference, but designate only one version as the writer so that staff do not create divergent records. Reconcile requests, stock, and invoices at the end of the pilot. If results are correct, move the remaining users in phases. If a critical issue occurs, stop writes, restore the previous application version, and reconcile from the verified backup before resuming.
+To prevent conflicting updates, assign responsibility for recording each transaction and identify which record is authoritative during the pilot. Once the administrator confirms that users can complete the main workflows and reconciled records are accurate, make ASSIS the primary system and archive the previous records for reference. Keep verified backups and a documented rollback procedure throughout the change-over. A direct cut-over is faster, but parallel operation reduces risk while staff learn the new workflow.
 
-Because this change replaces the database access implementation without requiring a business-data redesign, no data conversion is expected. A direct cut-over would be faster but carries greater operational risk; a phased pilot with a clear rollback point is safer for a live after-sales workflow.
+## Appendix drafting sample: database connection and parameterized query
 
-## Appendix drafting sample: mysqli connection and parameterized query
-
-The following excerpt reflects the implementation in `config/database.php`. The connection uses strict mysqli error reporting and UTF-8. Application queries retain named parameters through the database adapter, which converts them to mysqli positional placeholders before execution.
+The following excerpt demonstrates database connectivity and a parameterized query in ASSIS. The connection uses `mysqli`, strict error reporting, and UTF-8. The database adapter allows application queries to use named parameters and converts them to mysqli positional placeholders before execution.
 
 ```php
 function connect_to_database(): mysqli {

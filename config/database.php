@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Database & System Configuration
  * After-Sales Service Information System (ASSIS)
@@ -39,18 +40,20 @@ define('APP_VERSION', '1.0.0');
 define('CURRENCY', 'KES');
 define('SESSION_IDLE_TIMEOUT', 1800);
 
-final class DatabaseConnection {
+final class DatabaseConnection
+{
     private bool $transactionActive = false;
 
-    public function __construct(private mysqli $connection) {
-    }
+    public function __construct(private mysqli $connection) {}
 
-    public function prepare(string $sql): DatabaseStatement {
+    public function prepare(string $sql): DatabaseStatement
+    {
         [$preparedSql, $parameterNames] = compile_named_parameters($sql);
         return new DatabaseStatement($this->connection->prepare($preparedSql), $parameterNames);
     }
 
-    public function query(string $sql): DatabaseStatement {
+    public function query(string $sql): DatabaseStatement
+    {
         $result = $this->connection->query($sql);
         return new DatabaseStatement(
             null,
@@ -60,39 +63,46 @@ final class DatabaseConnection {
         );
     }
 
-    public function exec(string $sql): int {
+    public function exec(string $sql): int
+    {
         $this->connection->query($sql);
         return $this->connection->affected_rows;
     }
 
-    public function beginTransaction(): bool {
+    public function beginTransaction(): bool
+    {
         $started = $this->connection->begin_transaction();
         $this->transactionActive = $started;
         return $started;
     }
 
-    public function commit(): bool {
+    public function commit(): bool
+    {
         $committed = $this->connection->commit();
         $this->transactionActive = false;
         return $committed;
     }
 
-    public function rollBack(): bool {
+    public function rollBack(): bool
+    {
         $rolledBack = $this->connection->rollback();
         $this->transactionActive = false;
         return $rolledBack;
     }
 
-    public function inTransaction(): bool {
+    public function inTransaction(): bool
+    {
         return $this->transactionActive;
     }
 
-    public function lastInsertId(): string {
+    public function lastInsertId(): string
+    {
         return (string)$this->connection->insert_id;
     }
 }
 
-final class DatabaseStatement {
+final class DatabaseStatement
+{
     private ?mysqli_result $result = null;
 
     public function __construct(
@@ -104,7 +114,8 @@ final class DatabaseStatement {
         $this->result = $result;
     }
 
-    public function execute(array $parameters = []): bool {
+    public function execute(array $parameters = []): bool
+    {
         if ($this->statement === null) {
             return $this->result !== null;
         }
@@ -126,7 +137,8 @@ final class DatabaseStatement {
         return $executed;
     }
 
-    public function fetch(): array|false {
+    public function fetch(): array|false
+    {
         if ($this->result === null) {
             return false;
         }
@@ -135,11 +147,13 @@ final class DatabaseStatement {
         return $row ?? false;
     }
 
-    public function fetchAll(): array {
+    public function fetchAll(): array
+    {
         return $this->result?->fetch_all(MYSQLI_ASSOC) ?? [];
     }
 
-    public function fetchColumn(int $column = 0): mixed {
+    public function fetchColumn(int $column = 0): mixed
+    {
         if ($this->result === null) {
             return false;
         }
@@ -148,11 +162,13 @@ final class DatabaseStatement {
         return is_array($row) ? ($row[$column] ?? false) : false;
     }
 
-    public function rowCount(): int {
+    public function rowCount(): int
+    {
         return $this->statement !== null ? $this->statement->affected_rows : $this->affectedRows;
     }
 
-    private function resolve_parameters(array $parameters): array {
+    private function resolve_parameters(array $parameters): array
+    {
         if ($this->parameterNames === []) {
             if (count($parameters) !== $this->statement->param_count) {
                 throw new InvalidArgumentException('The number of bound values does not match the query parameters.');
@@ -178,7 +194,8 @@ final class DatabaseStatement {
         return $values;
     }
 
-    private function bind_parameters(array $values): void {
+    private function bind_parameters(array $values): void
+    {
         $types = '';
         $references = [];
         foreach ($values as $index => $value) {
@@ -195,7 +212,8 @@ final class DatabaseStatement {
  *
  * @return array{string, list<string>}
  */
-function compile_named_parameters(string $sql): array {
+function compile_named_parameters(string $sql): array
+{
     $compiledSql = '';
     $parameterNames = [];
     $quote = null;
@@ -268,7 +286,8 @@ function compile_named_parameters(string $sql): array {
 /**
  * Returns a shared mysqli-backed database connection.
  */
-function get_db(): DatabaseConnection {
+function get_db(): DatabaseConnection
+{
     static $database = null;
 
     if ($database !== null) {
@@ -289,7 +308,7 @@ function get_db(): DatabaseConnection {
             $escapedDatabaseName = str_replace('`', '``', DB_NAME);
             $connection->query(
                 'CREATE DATABASE IF NOT EXISTS `' . $escapedDatabaseName .
-                '` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+                    '` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
             );
             $connection->select_db(DB_NAME);
 
@@ -306,14 +325,16 @@ function get_db(): DatabaseConnection {
     return $database;
 }
 
-function connect_to_database(): mysqli {
+function connect_to_database(): mysqli
+{
     $connection = mysqli_init();
     $connection->real_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, (int)DB_PORT);
     $connection->set_charset('utf8mb4');
     return $connection;
 }
 
-function connect_to_database_server(): mysqli {
+function connect_to_database_server(): mysqli
+{
     $connection = mysqli_init();
     $connection->real_connect(DB_HOST, DB_USER, DB_PASS, null, (int)DB_PORT);
     $connection->set_charset('utf8mb4');
@@ -323,7 +344,8 @@ function connect_to_database_server(): mysqli {
 /**
  * Executes a SQL file containing multiple statements.
  */
-function execute_sql_file(mysqli $connection, string $filePath): void {
+function execute_sql_file(mysqli $connection, string $filePath): void
+{
     $sql = file_get_contents($filePath);
     if ($sql === false) {
         throw new RuntimeException('Unable to read database schema file.');
@@ -344,7 +366,8 @@ function execute_sql_file(mysqli $connection, string $filePath): void {
  * @param string $path
  * @return string
  */
-function base_url(string $path = ''): string {
+function base_url(string $path = ''): string
+{
     // Detect subfolder relative to server document root
     $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
     // Remove subdirectories if called from subfolders (e.g. /customers, /auth)
@@ -357,14 +380,16 @@ function base_url(string $path = ''): string {
 /**
  * Sanitizes input string for safe HTML rendering.
  */
-function e(?string $value): string {
+function e(?string $value): string
+{
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 /**
  * Formats a numeric amount with the system currency (KES).
  */
-function format_money(float|int|string|null $amount): string {
+function format_money(float|int|string|null $amount): string
+{
     $num = is_numeric($amount) ? (float)$amount : 0.0;
     return number_format($num, 2) . ' ' . CURRENCY;
 }
@@ -372,7 +397,8 @@ function format_money(float|int|string|null $amount): string {
 /**
  * Sets a flash message for the next request.
  */
-function set_flash(string $type, string $message): void {
+function set_flash(string $type, string $message): void
+{
     $_SESSION['flash'] = [
         'type'    => $type, // 'success', 'danger', 'warning', 'info'
         'message' => $message,
@@ -382,7 +408,8 @@ function set_flash(string $type, string $message): void {
 /**
  * Retrieves and clears flash message.
  */
-function get_flash(): ?array {
+function get_flash(): ?array
+{
     if (isset($_SESSION['flash'])) {
         $flash = $_SESSION['flash'];
         unset($_SESSION['flash']);
@@ -394,7 +421,8 @@ function get_flash(): ?array {
 /**
  * Generates or retrieves a CSRF token.
  */
-function csrf_token(): string {
+function csrf_token(): string
+{
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
@@ -404,14 +432,16 @@ function csrf_token(): string {
 /**
  * Renders a hidden CSRF input field.
  */
-function csrf_field(): string {
+function csrf_field(): string
+{
     return '<input type="hidden" name="csrf_token" value="' . csrf_token() . '">';
 }
 
 /**
  * Validates the submitted CSRF token.
  */
-function verify_csrf(): bool {
+function verify_csrf(): bool
+{
     $token = $_POST['csrf_token'] ?? '';
     return !empty($token) && hash_equals($_SESSION['csrf_token'] ?? '', $token);
 }
